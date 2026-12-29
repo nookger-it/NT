@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Deck {
+  id         String   @id
+  shareSlug  String   @unique
+  isPublic   Boolean  @default(false)
+  title      String
+  subtitle   String   @default("")
+  framework  String   @default("executive-qbr")
+  themeId    String   @default("executive-navy")
+  fontFamily String   @default("plex")
+  language   String   @default("th")
+  slideCount Int      @default(1)
+  deckJson   Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([updatedAt(sort: Desc)])
+}
+
+model UsageLog {
+  id               String   @id
+  timestamp        DateTime @default(now())
+  provider         String
+  model            String
+  feature          String
+  promptTokens     Int
+  completionTokens Int
+  totalTokens      Int
+  estimatedUsd     Float
+  estimatedThb     Float
+  durationMs       Int
+
+  @@index([timestamp(sort: Desc)])
+}
+
+model UsageBudget {
+  id             String   @id @default("default")
+  maxTokensLimit Int      @default(0)
+  maxThbLimit    Float    @default(0)
+  blockOnLimit   Boolean  @default(false)
+  thbPerUsd      Float    @default(34.5)
+  updatedAt      DateTime @updatedAt
+}
