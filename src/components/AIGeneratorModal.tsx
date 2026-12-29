@@ -6,6 +6,7 @@ import { BUSINESS_FRAMEWORKS } from "@/lib/templates";
 import { DECK_THEMES } from "@/lib/themes";
 import { LAYOUT_LIBRARY, uid } from "@/lib/slideBuilder";
 import { compileActiveSkillsPrompt } from "@/lib/skills";
+import { QuantityStepper } from "@/components/ui/MicroInteractions";
 import {
   FrameworkId,
   LayoutTemplateId,
@@ -304,15 +305,14 @@ export const AIGeneratorModal: React.FC<AIGeneratorModalProps> = ({
 
                 <div>
                   <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-500">
-                    จำนวนสไลด์ ({slideCount} หน้า)
+                    จำนวนสไลด์
                   </label>
-                  <input
-                    type="range"
+                  <QuantityStepper
+                    value={slideCount}
                     min={4}
                     max={10}
-                    value={slideCount}
-                    onChange={(e) => setSlideCount(Number(e.target.value))}
-                    className="mt-2 w-full accent-blue-600"
+                    suffix=" หน้า"
+                    onChange={setSlideCount}
                   />
                 </div>
 

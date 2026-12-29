@@ -3,6 +3,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { UsageDashboardSummary, UsageFeature } from "@/lib/usageTracker";
 import {
+  HoldToConfirmButton,
+  PullToRefreshArea,
+  SkeletonCardList,
+} from "@/components/ui/MicroInteractions";
+import {
   Activity,
   AlertTriangle,
   Check,
@@ -103,7 +108,6 @@ export const UsageModal: React.FC<UsageModalProps> = ({
   };
 
   const handleResetLogs = async () => {
-    if (!confirm("ต้องการล้างประวัติการนับ Token ทั้งหมดใช่ไหม?")) return;
     setLoading(true);
     try {
       const res = await fetch("/api/usage", { method: "DELETE" });
@@ -155,8 +159,15 @@ export const UsageModal: React.FC<UsageModalProps> = ({
           </div>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto p-6 text-xs">
+        {/* Body with #15 Pull to Refresh & #8 Skeleton */}
+        <PullToRefreshArea
+          onRefresh={loadUsage}
+          refreshing={loading}
+          className="flex-1 space-y-5 p-6 text-xs"
+        >
+          {loading && !summary ? (
+            <SkeletonCardList rows={4} />
+          ) : null}
           {summary?.limitStatus.exceeded && (
             <div className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 font-bold text-rose-700">
               <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -480,17 +491,17 @@ export const UsageModal: React.FC<UsageModalProps> = ({
               </table>
             </div>
           </div>
-        </div>
+        </PullToRefreshArea>
 
-        {/* Footer */}
+        {/* Footer with #12 Hold to Confirm */}
         <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50 px-6 py-3 text-xs">
-          <button
-            onClick={handleResetLogs}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 font-semibold text-rose-600 hover:bg-rose-50"
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-            <span>ล้างประวัติ Token</span>
-          </button>
+          <HoldToConfirmButton
+            label="กดค้างเพื่อล้างประวัติ Token"
+            holdingLabel="กำลังยืนยันการล้าง..."
+            durationMs={1200}
+            onConfirm={handleResetLogs}
+            icon={<Trash2 className="h-3.5 w-3.5" />}
+          />
           <span className="hidden text-[11px] text-slate-400 sm:inline">
             บันทึกถาวรบน Supabase PostgreSQL • อัตราคำนวณประมาณการ 34.5 ฿/USD
           </span>

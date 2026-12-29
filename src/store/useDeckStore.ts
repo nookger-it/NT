@@ -30,12 +30,20 @@ const SKILLS_STORAGE_KEY = "bizdeck_studio_skills_v1";
 const BRAND_KIT_STORAGE_KEY = "bizdeck_studio_brandkit_v1";
 const MAX_HISTORY = 40;
 
+export interface ToastState {
+  id: number;
+  message: string;
+  tone?: "info" | "success";
+  canUndo?: boolean;
+}
+
 interface DeckStoreState {
   deck: PresentationDeck;
   activeSlideId: string;
   selectedElementId: string | null;
   past: PresentationDeck[];
   future: PresentationDeck[];
+  toast: ToastState | null;
   aiSettings: AISettings;
   serverAiConnected: { gemini: boolean; openai: boolean };
   skills: BusinessSkill[];
@@ -82,6 +90,9 @@ interface DeckStoreState {
 
   undo: () => void;
   redo: () => void;
+
+  showToast: (t: Omit<ToastState, "id">) => void;
+  clearToast: () => void;
 
   updateAISettings: (settings: Partial<AISettings>) => void;
 
@@ -133,6 +144,7 @@ export const useDeckStore = create<DeckStoreState>((set, get) => ({
   selectedElementId: null,
   past: [],
   future: [],
+  toast: null,
   aiSettings: {
     provider: "gemini",
     apiKey: "",
@@ -352,6 +364,7 @@ export const useDeckStore = create<DeckStoreState>((set, get) => ({
       activeSlideId === slideId
         ? slides[Math.max(0, idx - 1)].id
         : activeSlideId;
+    const removed = deck.slides[idx];
     const nextDeck = { ...deck, slides, updatedAt: new Date().toISOString() };
     persistDeck(nextDeck);
     set({
@@ -360,6 +373,12 @@ export const useDeckStore = create<DeckStoreState>((set, get) => ({
       selectedElementId: null,
       past: [...past.slice(-MAX_HISTORY + 1), deck],
       future: [],
+      toast: {
+        id: Date.now(),
+        message: `ลบสไลด์ "${removed.title.slice(0, 28)}" แล้ว`,
+        tone: "info",
+        canUndo: true,
+      },
     });
   },
 
@@ -425,6 +444,12 @@ export const useDeckStore = create<DeckStoreState>((set, get) => ({
       selectedElementId: null,
       past: [...past.slice(-MAX_HISTORY + 1), deck],
       future: [],
+      toast: {
+        id: Date.now(),
+        message: "ลบองค์ประกอบบนสไลด์แล้ว",
+        tone: "info",
+        canUndo: true,
+      },
     });
   },
 
@@ -806,6 +831,12 @@ export const useDeckStore = create<DeckStoreState>((set, get) => ({
       selectedElementId: null,
       past: [...past.slice(-MAX_HISTORY + 1), deck],
       future: [],
+      toast: {
+        id: Date.now(),
+        message: "ลบองค์ประกอบบนสไลด์แล้ว",
+        tone: "info",
+        canUndo: true,
+      },
     });
   },
 
@@ -890,6 +921,9 @@ export const useDeckStore = create<DeckStoreState>((set, get) => ({
       future: future.slice(1),
     });
   },
+
+  showToast: (t) => set({ toast: { ...t, id: Date.now() } }),
+  clearToast: () => set({ toast: null }),
 
   updateAISettings: (patch) => {
     const next = { ...get().aiSettings, ...patch };

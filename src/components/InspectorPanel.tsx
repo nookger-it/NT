@@ -9,6 +9,11 @@ import { auditPresentationDeck } from "@/lib/slideAuditor";
 import { DECK_FONTS } from "@/lib/fonts";
 import { BUSINESS_ICONS } from "@/lib/businessIcons";
 import {
+  BadgeBump,
+  QuantityStepper,
+  SpringToggle,
+} from "@/components/ui/MicroInteractions";
+import {
   ChartElement,
   DeckFontId,
   IconElement,
@@ -214,9 +219,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
               <Icon className="h-3.5 w-3.5" />
               <span>{t.label}</span>
               {t.id === "qa" && auditReport.issues.length > 0 && (
-                <span className="absolute right-1 top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white">
-                  {auditReport.issues.length}
-                </span>
+                <BadgeBump
+                  value={auditReport.issues.length}
+                  className="absolute right-1 top-1 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-amber-500 px-1 text-[9px] font-bold text-white"
+                />
               )}
             </button>
           );
@@ -524,18 +530,13 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
                   <Building2 className="h-4 w-4 text-blue-600" />
                   <span>Brand Kit (อัตลักษณ์องค์กร)</span>
                 </div>
-                <button
-                  onClick={() => updateBrandKit({ enabled: !brandKit.enabled })}
-                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition ${
-                    brandKit.enabled ? "bg-blue-600" : "bg-slate-300"
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition ${
-                      brandKit.enabled ? "translate-x-4.5" : "translate-x-1"
-                    }`}
-                  />
-                </button>
+                <SpringToggle
+                  checked={brandKit.enabled}
+                  onChange={() => updateBrandKit({ enabled: !brandKit.enabled })}
+                  size="sm"
+                  colorClass="bg-blue-600"
+                  ariaLabel="Toggle Brand Kit"
+                />
               </div>
               <p className="text-[11px] text-slate-500">
                 ติดโลโก้ ชื่อบริษัท ท้ายหน้า และเลขหน้าอัตโนมัติบนทุกสไลด์ + ไฟล์ .pptx
@@ -995,13 +996,13 @@ function TextInspector({
       <div className="grid grid-cols-2 gap-2">
         <div>
           <label className="mb-1 block font-semibold text-slate-700">ขนาดฟอนต์</label>
-          <input
-            type="number"
+          <QuantityStepper
+            value={el.fontSize}
             min={10}
             max={96}
-            value={el.fontSize}
-            onChange={(e) => onChange({ fontSize: Number(e.target.value) || 16 })}
-            className="w-full rounded-lg border border-slate-200 px-2 py-1.5"
+            step={2}
+            suffix="px"
+            onChange={(n) => onChange({ fontSize: n })}
           />
         </div>
         <div>

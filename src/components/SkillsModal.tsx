@@ -4,6 +4,10 @@ import React, { useState } from "react";
 import { useDeckStore } from "@/store/useDeckStore";
 import { PRESET_GITHUB_SKILL_URLS } from "@/lib/skills";
 import {
+  HoldToConfirmButton,
+  SpringToggle,
+} from "@/components/ui/MicroInteractions";
+import {
   CheckCircle2,
   Code2,
   ExternalLink,
@@ -249,27 +253,21 @@ export const SkillsModal: React.FC<SkillsModalProps> = ({ open, onClose }) => {
 
                       <div className="flex shrink-0 items-center gap-2">
                         {!skill.isBuiltIn && (
-                          <button
-                            onClick={() => deleteSkill(skill.id)}
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                            title="ลบสกิลนี้"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        )}
-                        <button
-                          onClick={() => toggleSkill(skill.id)}
-                          className={`relative inline-flex h-6 w-11 items-center rounded-full transition ${
-                            skill.enabled ? "bg-indigo-600" : "bg-slate-300"
-                          }`}
-                          aria-label="Toggle skill"
-                        >
-                          <span
-                            className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition ${
-                              skill.enabled ? "translate-x-6" : "translate-x-1"
-                            }`}
+                          <HoldToConfirmButton
+                            label="ลบ"
+                            holdingLabel="กดค้าง..."
+                            durationMs={900}
+                            onConfirm={() => deleteSkill(skill.id)}
+                            icon={<Trash2 className="h-3.5 w-3.5" />}
+                            className="!px-2 !py-1 !text-[11px]"
                           />
-                        </button>
+                        )}
+                        <SpringToggle
+                          checked={skill.enabled}
+                          onChange={() => toggleSkill(skill.id)}
+                          colorClass="bg-indigo-600"
+                          ariaLabel={`Toggle ${skill.name}`}
+                        />
                       </div>
                     </div>
 
@@ -313,6 +311,24 @@ export const SkillsModal: React.FC<SkillsModalProps> = ({ open, onClose }) => {
                     <span>ดึงสกิล</span>
                   </button>
                 </div>
+                {/* #5 Inline Validation for GitHub URL */}
+                {githubUrl.trim().length > 0 && (
+                  <div
+                    className={`mt-1.5 text-[11px] font-semibold ${
+                      /^https:\/\/(github\.com|raw\.githubusercontent\.com)\//i.test(
+                        githubUrl.trim()
+                      )
+                        ? "text-emerald-700"
+                        : "text-rose-600"
+                    }`}
+                  >
+                    {/^https:\/\/(github\.com|raw\.githubusercontent\.com)\//i.test(
+                      githubUrl.trim()
+                    )
+                      ? "✓ รูปแบบลิงก์ GitHub ถูกต้องพร้อมดึงไฟล์ SKILL.md"
+                      : "✗ กรุณาใส่ลิงก์ที่ขึ้นต้นด้วย https://github.com/ หรือ https://raw.githubusercontent.com/"}
+                  </div>
+                )}
 
                 <div className="mt-3">
                   <div className="mb-1.5 text-[11px] font-bold text-slate-500">

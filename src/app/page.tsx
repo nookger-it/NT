@@ -21,6 +21,7 @@ import {
   MobileSheetId,
   MobileStudioNav,
 } from "@/components/MobileStudioNav";
+import { UndoToastBar } from "@/components/ui/UndoToastBar";
 import { SlideElementView } from "@/components/SlideElementView";
 import { BrandOverlay } from "@/components/BrandOverlay";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/types/presentation";
@@ -213,6 +214,7 @@ export default function HomePage() {
           open={settingsOpen}
           onClose={() => setSettingsOpen(false)}
         />
+        <UndoToastBar />
       </div>
 
       {/* Print / Export PDF 16:9 View */}

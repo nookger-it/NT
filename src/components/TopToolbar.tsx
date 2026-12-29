@@ -5,6 +5,7 @@ import { useDeckStore } from "@/store/useDeckStore";
 import { BUSINESS_FRAMEWORKS, buildSmartDemoDeck } from "@/lib/templates";
 import { exportDeckToPptx } from "@/lib/exportPptx";
 import { PresentationDeck } from "@/types/presentation";
+import { BadgeBump } from "@/components/ui/MicroInteractions";
 import {
   BarChart3,
   ChevronDown,
@@ -362,9 +363,10 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
         >
           <Puzzle className="h-3.5 w-3.5" />
           <span className="hidden xl:inline">สกิล</span>
-          <span className="rounded-full bg-violet-600 px-1.5 py-0.2 text-[10px] text-white">
-            {activeSkillsCount}
-          </span>
+          <BadgeBump
+            value={activeSkillsCount}
+            className="rounded-full bg-violet-600 px-1.5 py-0.2 text-[10px] text-white"
+          />
         </button>
 
         <button

@@ -3,6 +3,7 @@
 import React from "react";
 import { useDeckStore } from "@/store/useDeckStore";
 import { AIProvider } from "@/types/presentation";
+import { ApiKeyStrengthMeter } from "@/components/ui/MicroInteractions";
 import { Check, KeyRound, ShieldCheck, X } from "lucide-react";
 
 interface SettingsModalProps {
@@ -121,6 +122,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         : "sk-proj-..."
                   }
                   className="w-full rounded-xl border border-slate-300 px-3 py-2 font-mono text-xs outline-none focus:border-blue-600"
+                />
+                <ApiKeyStrengthMeter
+                  provider={aiSettings.provider}
+                  value={aiSettings.apiKey}
+                  serverConnected={
+                    aiSettings.provider === "gemini"
+                      ? serverAiConnected.gemini
+                      : serverAiConnected.openai
+                  }
                 />
               </div>
 

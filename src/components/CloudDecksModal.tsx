@@ -4,6 +4,11 @@ import React, { useCallback, useEffect, useState } from "react";
 import { useDeckStore } from "@/store/useDeckStore";
 import { PresentationDeck } from "@/types/presentation";
 import {
+  HoldToConfirmButton,
+  PullToRefreshArea,
+  SkeletonCardList,
+} from "@/components/ui/MicroInteractions";
+import {
   Check,
   Cloud,
   CloudUpload,
@@ -37,7 +42,7 @@ export const CloudDecksModal: React.FC<CloudDecksModalProps> = ({
   open,
   onClose,
 }) => {
-  const { deck, setDeck } = useDeckStore();
+  const { deck, setDeck, showToast } = useDeckStore();
   const [items, setItems] = useState<CloudDeckItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -112,43 +117,59 @@ export const CloudDecksModal: React.FC<CloudDecksModalProps> = ({
     }
   };
 
+  // #9 Optimistic UI for toggling public/private
   const handleTogglePublic = async (item: CloudDeckItem) => {
+    const nextPublic = !item.isPublic;
+    setItems((prev) =>
+      prev.map((x) => (x.id === item.id ? { ...x, isPublic: nextPublic } : x))
+    );
+    showToast({
+      message: nextPublic ? "เปิดลิงก์แชร์สาธารณะแล้ว" : "เปลี่ยนเป็นโหมดส่วนตัวแล้ว",
+      tone: "success",
+    });
     try {
       const res = await fetch(`/api/decks/${encodeURIComponent(item.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isPublic: !item.isPublic }),
+        body: JSON.stringify({ isPublic: nextPublic }),
       });
-      if (res.ok) {
-        setItems((prev) =>
-          prev.map((x) =>
-            x.id === item.id ? { ...x, isPublic: !item.isPublic } : x
-          )
-        );
-      }
+      if (!res.ok) throw new Error("Rollback");
     } catch {
-      // Ignore
+      // Rollback on failure
+      setItems((prev) =>
+        prev.map((x) =>
+          x.id === item.id ? { ...x, isPublic: item.isPublic } : x
+        )
+      );
+      setErrorMsg("อัปเดตสถานะไม่สำเร็จ กำลังคืนค่าเดิม");
     }
   };
 
+  // #9 Optimistic UI + #12 Hold-to-Confirm Delete
   const handleDelete = async (id: string) => {
-    if (!confirm("ต้องการลบโปรเจกต์นี้ออกจาก Supabase Cloud ใช่ไหม?")) return;
+    const snapshot = items;
+    setItems((prev) => prev.filter((x) => x.id !== id));
+    showToast({ message: "ลบโปรเจกต์ออกจาก Cloud แล้ว", tone: "info" });
     try {
       const res = await fetch(`/api/decks/${encodeURIComponent(id)}`, {
         method: "DELETE",
       });
-      if (res.ok) {
-        setItems((prev) => prev.filter((x) => x.id !== id));
-      }
+      if (!res.ok) throw new Error("Delete failed");
     } catch {
-      // Ignore
+      setItems(snapshot);
+      setErrorMsg("ลบโปรเจกต์ไม่สำเร็จ กำลังคืนค่ารายการเดิม");
     }
   };
 
+  // #11 Copy Feedback
   const copyShareUrl = (item: CloudDeckItem) => {
     const url = `${window.location.origin}/share/${item.shareSlug}`;
     navigator.clipboard?.writeText(url).catch(() => {});
     setCopiedId(item.id);
+    showToast({
+      message: `คัดลอกลิงก์แชร์ /share/${item.shareSlug} แล้ว!`,
+      tone: "success",
+    });
     setTimeout(() => setCopiedId(null), 2200);
   };
 
@@ -204,8 +225,12 @@ export const CloudDecksModal: React.FC<CloudDecksModalProps> = ({
           </div>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 space-y-3 overflow-y-auto p-6 text-xs">
+        {/* Body with #15 Pull to Refresh & #8 Skeleton Loading */}
+        <PullToRefreshArea
+          onRefresh={loadDecks}
+          refreshing={loading}
+          className="flex-1 space-y-3 p-6 text-xs"
+        >
           {statusMsg && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 font-semibold text-emerald-800">
               ✓ {statusMsg}
@@ -217,14 +242,17 @@ export const CloudDecksModal: React.FC<CloudDecksModalProps> = ({
             </div>
           )}
 
-          <div className="font-bold text-slate-700">
-            โปรเจกต์ที่บันทึกไว้ใน Supabase ({items.length} รายการ)
+          <div className="flex items-center justify-between">
+            <span className="font-bold text-slate-700">
+              โปรเจกต์ที่บันทึกไว้ใน Supabase ({items.length} รายการ)
+            </span>
+            <span className="text-[10px] text-slate-400">
+              ดึงลงเพื่อรีเฟรช • กดค้างที่ปุ่มลบเพื่อกันกดพลาด
+            </span>
           </div>
 
           {loading && items.length === 0 ? (
-            <div className="flex items-center justify-center py-10 text-slate-400">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> กำลังโหลดจาก Supabase...
-            </div>
+            <SkeletonCardList rows={3} />
           ) : items.length === 0 ? (
             <div className="rounded-xl border border-dashed border-slate-300 py-10 text-center text-slate-400">
               ยังไม่มีโปรเจกต์ใน Cloud — กด &ldquo;บันทึกขึ้น Cloud ตอนนี้&rdquo; ด้านบนเพื่อบันทึกชุดแรกครับ
@@ -331,20 +359,21 @@ export const CloudDecksModal: React.FC<CloudDecksModalProps> = ({
                         <span>เปิดแก้</span>
                       </button>
 
-                      <button
-                        onClick={() => handleDelete(item.id)}
-                        className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                        title="ลบจาก Cloud"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <HoldToConfirmButton
+                        label="ลบ"
+                        holdingLabel="กดค้าง..."
+                        durationMs={1000}
+                        onConfirm={() => handleDelete(item.id)}
+                        icon={<Trash2 className="h-3.5 w-3.5" />}
+                        className="!px-2.5 !py-1.5 !text-[11px]"
+                      />
                     </div>
                   </div>
                 );
               })}
             </div>
           )}
-        </div>
+        </PullToRefreshArea>
       </div>
     </div>
   );
