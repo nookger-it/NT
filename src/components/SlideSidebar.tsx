@@ -17,7 +17,17 @@ const THUMB_W = 192;
 const THUMB_SCALE = THUMB_W / CANVAS_WIDTH;
 const THUMB_H = CANVAS_HEIGHT * THUMB_SCALE;
 
-export const SlideSidebar: React.FC = () => {
+interface SlideSidebarProps {
+  className?: string;
+  compact?: boolean;
+  onSelectSlide?: () => void;
+}
+
+export const SlideSidebar: React.FC<SlideSidebarProps> = ({
+  className = "",
+  compact = false,
+  onSelectSlide,
+}) => {
   const {
     deck,
     activeSlideId,
@@ -28,8 +38,16 @@ export const SlideSidebar: React.FC = () => {
     moveSlide,
   } = useDeckStore();
 
+  const thumbW = compact ? 136 : THUMB_W;
+  const thumbScale = thumbW / CANVAS_WIDTH;
+  const thumbH = CANVAS_HEIGHT * thumbScale;
+
   return (
-    <aside className="flex w-[240px] shrink-0 flex-col border-r border-slate-200 bg-white">
+    <aside
+      className={`flex shrink-0 flex-col border-r border-slate-200 bg-white ${
+        compact ? "w-[172px]" : "w-[240px]"
+      } ${className}`}
+    >
       <div className="flex items-center justify-between border-b border-slate-200 px-3.5 py-2.5">
         <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
           สไลด์ทั้งหมด ({deck.slides.length})
@@ -51,7 +69,10 @@ export const SlideSidebar: React.FC = () => {
           return (
             <div
               key={slide.id}
-              onClick={() => setActiveSlide(slide.id)}
+              onClick={() => {
+                setActiveSlide(slide.id);
+                onSelectSlide?.();
+              }}
               className={`group relative cursor-pointer rounded-xl border p-2 transition ${
                 active
                   ? "border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/20"
@@ -78,8 +99,8 @@ export const SlideSidebar: React.FC = () => {
               {/* Scaled 16:9 Live Preview */}
               <div
                 style={{
-                  width: `${THUMB_W}px`,
-                  height: `${THUMB_H}px`,
+                  width: `${thumbW}px`,
+                  height: `${thumbH}px`,
                 }}
                 className="relative mx-auto overflow-hidden rounded-md border border-slate-200/80 shadow-xs"
               >
@@ -87,7 +108,7 @@ export const SlideSidebar: React.FC = () => {
                   style={{
                     width: `${CANVAS_WIDTH}px`,
                     height: `${CANVAS_HEIGHT}px`,
-                    transform: `scale(${THUMB_SCALE})`,
+                    transform: `scale(${thumbScale})`,
                     transformOrigin: "top left",
                     backgroundColor: slide.background,
                     fontFamily: getFontOption(deck.fontFamily).cssFamily,

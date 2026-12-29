@@ -62,8 +62,9 @@ export const SlideCanvas: React.FC = () => {
     if (!el) return;
     const updateScale = () => {
       const rect = el.getBoundingClientRect();
-      const availW = Math.max(320, rect.width - 56);
-      const availH = Math.max(200, rect.height - 56);
+      const pad = rect.width < 640 ? 20 : 56;
+      const availW = Math.max(240, rect.width - pad);
+      const availH = Math.max(150, rect.height - pad);
       const next = Math.min(availW / CANVAS_WIDTH, availH / CANVAS_HEIGHT, 1.15);
       setFitScale(Number(next.toFixed(4)));
     };
@@ -142,7 +143,7 @@ export const SlideCanvas: React.FC = () => {
     redo,
   ]);
 
-  const startDrag = (e: React.MouseEvent, el: SlideElement) => {
+  const startDrag = (e: React.PointerEvent, el: SlideElement) => {
     if (e.button !== 0 || editingId === el.id || el.locked) return;
     e.stopPropagation();
     selectElement(el.id);
@@ -154,7 +155,7 @@ export const SlideCanvas: React.FC = () => {
     const snapshot: PresentationDeck = JSON.parse(JSON.stringify(deck));
     let moved = false;
 
-    const onMove = (ev: MouseEvent) => {
+    const onMove = (ev: PointerEvent) => {
       const dx = (ev.clientX - startMouseX) / scale;
       const dy = (ev.clientY - startMouseY) / scale;
       if (Math.abs(dx) > 1 || Math.abs(dy) > 1) moved = true;
@@ -182,8 +183,9 @@ export const SlideCanvas: React.FC = () => {
     };
 
     const onUp = () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       setSnapGuideX(null);
       setSnapGuideY(null);
       if (moved) {
@@ -191,12 +193,13 @@ export const SlideCanvas: React.FC = () => {
       }
     };
 
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   };
 
   const startResize = (
-    e: React.MouseEvent,
+    e: React.PointerEvent,
     el: SlideElement,
     handle: ResizeHandle
   ) => {
@@ -210,7 +213,7 @@ export const SlideCanvas: React.FC = () => {
     const snapshot: PresentationDeck = JSON.parse(JSON.stringify(deck));
     let changed = false;
 
-    const onMove = (ev: MouseEvent) => {
+    const onMove = (ev: PointerEvent) => {
       const dx = (ev.clientX - startMouseX) / scale;
       const dy = (ev.clientY - startMouseY) / scale;
       changed = true;
@@ -246,15 +249,17 @@ export const SlideCanvas: React.FC = () => {
     };
 
     const onUp = () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
       if (changed) {
         commitHistorySnapshot(snapshot);
       }
     };
 
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
   };
 
   if (!slide) return null;
@@ -266,11 +271,11 @@ export const SlideCanvas: React.FC = () => {
       {/* Canvas Stage */}
       <div
         ref={containerRef}
-        onMouseDown={() => {
+        onPointerDown={() => {
           selectElement(null);
           setEditingId(null);
         }}
-        className="canvas-grid-bg relative flex min-h-0 flex-1 items-center justify-center overflow-auto p-6"
+        className="canvas-grid-bg relative flex min-h-0 flex-1 items-center justify-center overflow-auto p-2.5 sm:p-5 lg:p-6"
       >
         <div
           style={{
@@ -296,7 +301,7 @@ export const SlideCanvas: React.FC = () => {
               return (
                 <div
                   key={el.id}
-                  onMouseDown={(e) => startDrag(e, el)}
+                  onPointerDown={(e) => startDrag(e, el)}
                   onDoubleClick={(e) => {
                     e.stopPropagation();
                     if (el.type === "text" && !el.locked) {
@@ -311,6 +316,7 @@ export const SlideCanvas: React.FC = () => {
                     width: `${el.w}px`,
                     height: `${el.h}px`,
                     zIndex: el.zIndex,
+                    touchAction: isEditing ? "auto" : "none",
                     cursor: isEditing
                       ? "text"
                       : el.locked
@@ -336,9 +342,9 @@ export const SlideCanvas: React.FC = () => {
                       {HANDLES.map((h) => (
                         <div
                           key={h.id}
-                          onMouseDown={(e) => startResize(e, el, h.id)}
-                          style={{ cursor: h.cursor }}
-                          className={`absolute z-50 h-3 w-3 rounded-full border-2 border-blue-600 bg-white shadow ${h.className}`}
+                          onPointerDown={(e) => startResize(e, el, h.id)}
+                          style={{ cursor: h.cursor, touchAction: "none" }}
+                          className={`resize-handle-dot absolute z-50 h-3 w-3 rounded-full border-2 border-blue-600 bg-white shadow ${h.className}`}
                         />
                       ))}
                     </>

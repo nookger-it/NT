@@ -28,6 +28,7 @@ import {
   Puzzle,
   Redo2,
   Shapes,
+  SlidersHorizontal,
   Sparkles,
   Square,
   Table2,
@@ -46,6 +47,9 @@ interface TopToolbarProps {
   onOpenUsage: () => void;
   onOpenPresent: () => void;
   onOpenSettings: () => void;
+  tabletInspectorOpen?: boolean;
+  onToggleTabletInspector?: () => void;
+  hasSelectedElement?: boolean;
   usageBadge?: { totalTokens: number; estimatedThb: number; exceeded: boolean };
 }
 
@@ -60,6 +64,9 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
   onOpenUsage,
   onOpenPresent,
   onOpenSettings,
+  tabletInspectorOpen,
+  onToggleTabletInspector,
+  hasSelectedElement,
   usageBadge,
 }) => {
   const {
@@ -152,7 +159,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
   };
 
   return (
-    <header className="no-print relative z-30 flex h-14 shrink-0 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3">
+    <header className="no-print pt-safe relative z-30 flex h-14 shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 bg-white px-2.5 sm:gap-2 sm:px-3">
       {/* Left: Brand + Title + Framework Switcher */}
       <div className="flex min-w-0 items-center gap-2.5">
         <div className="flex items-center gap-2">
@@ -346,11 +353,11 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
         />
       </div>
 
-      {/* Right: AI Generator + Skills + Doc/CSV + API Key + Present + Export */}
+      {/* Right: Adaptive Actions (Mobile = Compact Present+Export | Tablet = +AI+Cloud+Inspector Toggle | PC = All) */}
       <div className="flex items-center gap-1.5">
         <button
           onClick={onOpenSkills}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs font-bold text-violet-700 transition hover:bg-violet-100"
+          className="hidden items-center gap-1.5 rounded-lg border border-violet-200 bg-violet-50 px-2.5 py-1.5 text-xs font-bold text-violet-700 transition hover:bg-violet-100 md:inline-flex"
           title="คลังสกิล AI (นำเข้า SKILL.md จาก GitHub)"
         >
           <Puzzle className="h-3.5 w-3.5" />
@@ -362,7 +369,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <button
           onClick={onOpenDocToDeck}
-          className="inline-flex items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-bold text-teal-700 transition hover:bg-teal-100"
+          className="hidden items-center gap-1 rounded-lg border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-bold text-teal-700 transition hover:bg-teal-100 md:inline-flex"
           title="อัปโหลด Excel / PDF / Word / CSV / บันทึกประชุม แปลงเป็นสไลด์"
         >
           <FileSpreadsheet className="h-3.5 w-3.5" />
@@ -371,7 +378,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <button
           onClick={onOpenRefPptx}
-          className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100"
+          className="hidden items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 md:inline-flex"
           title="โคลนสไตล์ / นำเข้า / อัปเดตจากไฟล์ .pptx ปีก่อนหรือของรุ่นพี่"
         >
           <CopyCheck className="h-3.5 w-3.5 text-amber-600" />
@@ -380,7 +387,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <button
           onClick={onOpenAIWizard}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:from-blue-700 hover:to-indigo-700"
+          className="hidden items-center gap-1.5 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:from-blue-700 hover:to-indigo-700 md:inline-flex"
         >
           <Sparkles className="h-3.5 w-3.5" />
           <span>สร้างด้วย AI</span>
@@ -388,7 +395,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <button
           onClick={onOpenCloud}
-          className="inline-flex items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-bold text-sky-700 transition hover:bg-sky-100"
+          className="hidden items-center gap-1 rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-bold text-sky-700 transition hover:bg-sky-100 md:inline-flex"
           title="บันทึกโปรเจกต์ขึ้น Supabase Cloud และคัดลอกลิงก์แชร์"
         >
           <Cloud className="h-3.5 w-3.5" />
@@ -397,7 +404,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <button
           onClick={onOpenUsage}
-          className={`inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-bold transition ${
+          className={`hidden items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-bold transition md:inline-flex ${
             usageBadge?.exceeded
               ? "border-rose-300 bg-rose-50 text-rose-700 hover:bg-rose-100"
               : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100"
@@ -418,7 +425,7 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
 
         <button
           onClick={onOpenSettings}
-          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
+          className={`hidden items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-semibold md:inline-flex ${
             aiSettings.provider === "demo"
               ? "border-slate-200 text-slate-700 hover:bg-slate-50"
               : "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
@@ -434,6 +441,25 @@ export const TopToolbar: React.FC<TopToolbarProps> = ({
                 : "OpenAI Live"}
           </span>
         </button>
+
+        {/* Tablet/iPad Inspector Drawer Toggle (visible 768px - 1279px) */}
+        {onToggleTabletInspector && (
+          <button
+            onClick={onToggleTabletInspector}
+            className={`relative hidden items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition md:inline-flex xl:hidden ${
+              tabletInspectorOpen
+                ? "border-blue-600 bg-blue-600 text-white"
+                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+            }`}
+            title="เปิด/ปิดแผงปรับแต่ง (Tablet/iPad)"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <span>ปรับแต่ง</span>
+            {hasSelectedElement && !tabletInspectorOpen && (
+              <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-blue-600 ring-2 ring-white" />
+            )}
+          </button>
+        )}
 
         <button
           onClick={onOpenPresent}

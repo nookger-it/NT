@@ -43,7 +43,13 @@ import {
 
 type TabId = "props" | "layouts" | "themes" | "qa" | "copilot";
 
-export const InspectorPanel: React.FC = () => {
+interface InspectorPanelProps {
+  className?: string;
+}
+
+export const InspectorPanel: React.FC<InspectorPanelProps> = ({
+  className = "",
+}) => {
   const {
     deck,
     activeSlideId,
@@ -179,7 +185,9 @@ export const InspectorPanel: React.FC = () => {
   };
 
   return (
-    <aside className="no-print flex w-[310px] shrink-0 flex-col border-l border-slate-200 bg-white">
+    <aside
+      className={`no-print flex w-[310px] shrink-0 flex-col border-l border-slate-200 bg-white ${className}`}
+    >
       {/* Tabs */}
       <div className="grid grid-cols-5 border-b border-slate-200 bg-slate-50/70 p-1">
         {(

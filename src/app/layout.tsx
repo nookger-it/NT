@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   IBM_Plex_Sans_Thai,
   Kanit,
@@ -42,6 +42,20 @@ export const metadata: Metadata = {
   title: "BizDeck Studio — AI Business Presentation & PPTX Editor",
   description:
     "สร้างและออกแบบสไลด์นำเสนองานทางธุรกิจด้วย AI พร้อมตัวแก้ไขลากวางแบบอิสระ คลังไอคอน เจนภาพ AI และส่งออกไฟล์ PowerPoint (.pptx) แท้",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "BizDeck Studio",
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
+  viewportFit: "cover",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -50,7 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="th"
       className={`${plexThai.variable} ${sarabun.variable} ${prompt.variable} ${kanit.variable} ${jakarta.variable} h-full antialiased`}
     >
-      <body className="flex h-full flex-col overflow-hidden bg-slate-100 text-slate-900">
+      <body className="flex h-[100dvh] flex-col overflow-hidden bg-slate-100 text-slate-900">
         {children}
       </body>
     </html>

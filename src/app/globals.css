@@ -22,6 +22,22 @@ body {
   background-size: 20px 20px;
 }
 
+/* Safe area helpers for iOS & Android */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Larger touch-friendly handles on coarse pointers (Mobile & Tablet) */
+@media (pointer: coarse) {
+  .resize-handle-dot {
+    width: 18px !important;
+    height: 18px !important;
+  }
+}
+
 /* Custom sleek scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
