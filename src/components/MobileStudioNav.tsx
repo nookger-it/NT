@@ -3,6 +3,7 @@
 import React, { useRef } from "react";
 import { CANVAS_HEIGHT, CANVAS_WIDTH } from "@/types/presentation";
 import { useDeckStore } from "@/store/useDeckStore";
+import { BUSINESS_FRAMEWORKS, buildSmartDemoDeck } from "@/lib/templates";
 import { SlideElementView } from "./SlideElementView";
 import {
   BarChart3,
@@ -76,6 +77,7 @@ export const MobileStudioNav: React.FC<MobileStudioNavProps> = ({
     selectedElementId,
     past,
     future,
+    setDeck,
     setActiveSlide,
     addSlide,
     addElement,
@@ -102,7 +104,7 @@ export const MobileStudioNav: React.FC<MobileStudioNavProps> = ({
   return (
     <>
       {/* Mobile Horizontal Slide Strip (< 768px) */}
-      <div className="no-print flex items-center gap-2 overflow-x-auto border-t border-slate-200 bg-white px-3 py-2 md:hidden">
+      <div className="no-print no-scrollbar flex items-center gap-2 overflow-x-auto border-t border-slate-200 bg-white px-3 py-2 md:hidden">
         {deck.slides.map((slide, idx) => {
           const active = slide.id === activeSlideId;
           const sorted = [...slide.elements].sort((a, b) => a.zIndex - b.zIndex);
@@ -504,6 +506,43 @@ export const MobileStudioNav: React.FC<MobileStudioNavProps> = ({
                 </div>
               </div>
             </button>
+
+            <div className="pt-1">
+              <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                ชุดสไลด์ธุรกิจเริ่มต้น (4 รูปแบบ)
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {BUSINESS_FRAMEWORKS.map((fw) => (
+                  <button
+                    key={fw.id}
+                    onClick={() => {
+                      const nextDeck = buildSmartDemoDeck({
+                        topic: fw.samplePromptsTh[0],
+                        framework: fw.id,
+                        themeId: fw.defaultThemeId,
+                        language: "th",
+                      });
+                      setDeck(nextDeck, true);
+                      onChangeSheet(null);
+                    }}
+                    className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 text-left active:bg-blue-50"
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="h-2 w-2 shrink-0 rounded-full"
+                        style={{ backgroundColor: fw.badgeColor }}
+                      />
+                      <span className="truncate text-xs font-bold text-slate-800">
+                        {fw.nameTh}
+                      </span>
+                    </div>
+                    <span className="mt-0.5 line-clamp-2 text-[10px] leading-snug text-slate-500">
+                      {fw.tagline}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </MobileSheetFrame>
       )}

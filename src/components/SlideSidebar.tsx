@@ -7,7 +7,7 @@ import { SlideElementView } from "./SlideElementView";
 import { getFontOption } from "@/lib/fonts";
 import { ArrowDown, ArrowUp, Copy, Plus, Trash2 } from "lucide-react";
 
-const THUMB_W = 192;
+const THUMB_W = 184;
 
 interface SlideSidebarProps {
   className?: string;
@@ -33,26 +33,27 @@ export const SlideSidebar: React.FC<SlideSidebarProps> = ({
   const [swipedSlideId, setSwipedSlideId] = useState<string | null>(null);
   const swipeStartX = useRef<number | null>(null);
 
-  const thumbW = compact ? 136 : THUMB_W;
+  const thumbW = compact ? 132 : THUMB_W;
   const thumbScale = thumbW / CANVAS_WIDTH;
   const thumbH = CANVAS_HEIGHT * thumbScale;
 
   return (
     <aside
       className={`flex shrink-0 flex-col border-r border-slate-200 bg-white ${
-        compact ? "w-[172px]" : "w-[240px]"
+        compact ? "w-[164px]" : "w-[224px] 2xl:w-[244px]"
       } ${className}`}
     >
-      <div className="flex items-center justify-between border-b border-slate-200 px-3.5 py-2.5">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+      <div className="flex h-11 shrink-0 items-center justify-between gap-1.5 border-b border-slate-200 px-3">
+        <span className="truncate text-xs font-bold uppercase tracking-wider text-slate-500">
           สไลด์ ({deck.slides.length})
         </span>
         <button
           onClick={() => addSlide("executive-summary")}
-          className="inline-flex items-center gap-1 rounded-md bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700"
+          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-md bg-blue-600 px-2 py-1 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-700"
+          title="เพิ่มหน้าสไลด์ใหม่"
         >
-          <Plus className="h-3.5 w-3.5" />
-          <span>เพิ่มหน้า</span>
+          <Plus className="h-3.5 w-3.5 shrink-0" />
+          <span>{compact ? "เพิ่ม" : "เพิ่มหน้า"}</span>
         </button>
       </div>
 

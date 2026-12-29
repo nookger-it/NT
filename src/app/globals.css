@@ -15,6 +15,15 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-latin), var(--font-thai), "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .canvas-grid-bg {

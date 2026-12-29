@@ -86,7 +86,6 @@ export default function HomePage() {
           onOpenDocToDeck={() => setDocToDeckOpen(true)}
           onOpenRefPptx={() => setRefPptxOpen(true)}
           onOpenAIImage={() => setAiImageOpen(true)}
-          onOpenIcons={() => setIconsOpen(true)}
           onOpenCloud={() => setCloudOpen(true)}
           onOpenUsage={() => setUsageOpen(true)}
           onOpenPresent={() => setPresentOpen(true)}
@@ -105,14 +104,17 @@ export default function HomePage() {
           <SlideSidebar className="hidden xl:flex" />
 
           {/* Center 16:9 Touch & Mouse Canvas (All 3 Devices) */}
-          <SlideCanvas />
+          <SlideCanvas
+            onOpenAIImage={() => setAiImageOpen(true)}
+            onOpenIcons={() => setIconsOpen(true)}
+          />
 
           {/* PC/Desktop Persistent Right Inspector (>= 1280px) */}
           <InspectorPanel className="hidden xl:flex" />
 
           {/* TABLET/iPad Slide-Over Right Inspector Drawer (768px - 1279px) */}
           {tabletInspectorOpen && (
-            <div className="fixed inset-0 top-14 z-40 hidden justify-end bg-slate-900/25 md:flex xl:hidden">
+            <div className="fixed inset-0 top-[54px] z-40 hidden justify-end bg-slate-900/30 backdrop-blur-[1px] md:flex xl:hidden">
               <div
                 className="flex-1"
                 onClick={() => setTabletInspectorOpen(false)}

@@ -191,10 +191,10 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
 
   return (
     <aside
-      className={`no-print flex w-[310px] shrink-0 flex-col border-l border-slate-200 bg-white ${className}`}
+      className={`no-print flex w-[296px] 2xl:w-[316px] shrink-0 flex-col border-l border-slate-200 bg-white ${className}`}
     >
       {/* Tabs */}
-      <div className="grid grid-cols-5 border-b border-slate-200 bg-slate-50/70 p-1">
+      <div className="grid shrink-0 grid-cols-5 gap-0.5 border-b border-slate-200 bg-slate-50/70 p-1">
         {(
           [
             { id: "props", label: "ปรับแต่ง", icon: SlidersHorizontal },
@@ -210,7 +210,7 @@ export const InspectorPanel: React.FC<InspectorPanelProps> = ({
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`relative flex flex-col items-center justify-center gap-0.5 rounded-lg py-1.5 text-[10px] font-semibold transition ${
+              className={`relative flex flex-col items-center justify-center gap-0.5 whitespace-nowrap rounded-lg px-0.5 py-1.5 text-[10px] font-semibold transition ${
                 active
                   ? "bg-white text-blue-700 shadow-xs ring-1 ring-slate-200"
                   : "text-slate-500 hover:text-slate-800"

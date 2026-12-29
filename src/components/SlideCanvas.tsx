@@ -11,7 +11,22 @@ import { useDeckStore } from "@/store/useDeckStore";
 import { SlideElementView } from "./SlideElementView";
 import { BrandOverlay } from "./BrandOverlay";
 import { getFontOption } from "@/lib/fonts";
-import { ZoomIn, ZoomOut, Maximize2, MessageSquareText } from "lucide-react";
+import {
+  BarChart3,
+  Circle,
+  Gauge,
+  Heading,
+  Image as ImageIcon,
+  ImagePlus,
+  Maximize2,
+  MessageSquareText,
+  Shapes,
+  Square,
+  Table2,
+  Type,
+  ZoomIn,
+  ZoomOut,
+} from "lucide-react";
 
 type ResizeHandle = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
 
@@ -26,12 +41,21 @@ const HANDLES: { id: ResizeHandle; className: string; cursor: string }[] = [
   { id: "w", className: "-left-1.5 top-1/2 -translate-y-1/2", cursor: "ew-resize" },
 ];
 
-export const SlideCanvas: React.FC = () => {
+interface SlideCanvasProps {
+  onOpenAIImage?: () => void;
+  onOpenIcons?: () => void;
+}
+
+export const SlideCanvas: React.FC<SlideCanvasProps> = ({
+  onOpenAIImage,
+  onOpenIcons,
+}) => {
   const {
     deck,
     activeSlideId,
     selectedElementId,
     selectElement,
+    addElement,
     updateElement,
     commitHistorySnapshot,
     deleteElement,
@@ -40,6 +64,21 @@ export const SlideCanvas: React.FC = () => {
     undo,
     redo,
   } = useDeckStore();
+
+  const imageInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        addElement("image", reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
 
   const slideIndex = Math.max(
     0,
@@ -267,7 +306,112 @@ export const SlideCanvas: React.FC = () => {
   const sortedElements = [...slide.elements].sort((a, b) => a.zIndex - b.zIndex);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col bg-[#EEF2F6]">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col bg-[#EEF2F6]">
+      {/* Dedicated Canvas Insert Sub-Toolbar (Tablet & Desktop: md+) */}
+      <div className="no-print hidden h-11 shrink-0 items-center justify-center border-b border-slate-200/80 bg-white/95 px-3 md:flex">
+        <div className="no-scrollbar flex max-w-full items-center gap-0.5 overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-50/90 px-1.5 py-1">
+          <button
+            onClick={() => addElement("heading")}
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-white hover:shadow-xs"
+            title="เพิ่มหัวข้อ"
+          >
+            <Heading className="h-3.5 w-3.5 shrink-0" />
+            <span>หัวข้อ</span>
+          </button>
+          <button
+            onClick={() => addElement("text")}
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-white hover:shadow-xs"
+            title="เพิ่มข้อความ"
+          >
+            <Type className="h-3.5 w-3.5 shrink-0" />
+            <span>ข้อความ</span>
+          </button>
+
+          <div className="mx-1 h-4 w-px shrink-0 bg-slate-200" />
+
+          <button
+            onClick={() => addElement("kpi")}
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-white hover:shadow-xs"
+            title="เพิ่มการ์ด KPI"
+          >
+            <Gauge className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
+            <span>KPI</span>
+          </button>
+          <button
+            onClick={() => addElement("chart")}
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-white hover:shadow-xs"
+            title="เพิ่มกราฟธุรกิจ"
+          >
+            <BarChart3 className="h-3.5 w-3.5 shrink-0 text-blue-600" />
+            <span>กราฟ</span>
+          </button>
+          <button
+            onClick={() => addElement("table")}
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-white hover:shadow-xs"
+            title="เพิ่มตารางข้อมูล"
+          >
+            <Table2 className="h-3.5 w-3.5 shrink-0 text-indigo-600" />
+            <span>ตาราง</span>
+          </button>
+
+          <div className="mx-1 h-4 w-px shrink-0 bg-slate-200" />
+
+          <button
+            onClick={() => addElement("rect")}
+            className="shrink-0 rounded-lg p-1.5 text-slate-700 transition hover:bg-white hover:shadow-xs"
+            title="เพิ่มกล่อง/การ์ด"
+          >
+            <Square className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={() => addElement("circle")}
+            className="shrink-0 rounded-lg p-1.5 text-slate-700 transition hover:bg-white hover:shadow-xs"
+            title="เพิ่มวงกลม"
+          >
+            <Circle className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={() => imageInputRef.current?.click()}
+            className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-white hover:shadow-xs"
+            title="อัปโหลดรูปภาพ"
+          >
+            <ImageIcon className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+            <span>รูป</span>
+          </button>
+          {onOpenIcons && (
+            <button
+              onClick={onOpenIcons}
+              className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-white hover:shadow-xs"
+              title="แทรกไอคอนธุรกิจ (36+ แบบ)"
+            >
+              <Shapes className="h-3.5 w-3.5 shrink-0 text-sky-600" />
+              <span>ไอคอน</span>
+            </button>
+          )}
+
+          {onOpenAIImage && (
+            <>
+              <div className="mx-1 h-4 w-px shrink-0 bg-slate-200" />
+              <button
+                onClick={onOpenAIImage}
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-fuchsia-50 px-2.5 py-1 text-xs font-bold text-fuchsia-700 transition hover:bg-fuchsia-100"
+                title="สร้างภาพประกอบสไลด์ด้วย Gemini AI"
+              >
+                <ImagePlus className="h-3.5 w-3.5 shrink-0" />
+                <span>AI ภาพ</span>
+              </button>
+            </>
+          )}
+        </div>
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleImageUpload}
+          className="hidden"
+        />
+      </div>
+
       {/* Canvas Stage */}
       <div
         ref={containerRef}
@@ -401,26 +545,29 @@ export const SlideCanvas: React.FC = () => {
       )}
 
       {/* Bottom Canvas Status & Zoom Bar */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-t border-slate-200 bg-white px-4 text-xs text-slate-500">
-        <div className="flex items-center gap-3">
+      <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-t border-slate-200/80 bg-white px-3 text-xs text-slate-500 sm:px-4">
+        <div className="flex min-w-0 items-center gap-2.5">
           <button
             onClick={() => setShowNotes((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium transition ${
+            className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 font-medium transition ${
               showNotes
                 ? "bg-blue-50 text-blue-700"
                 : "text-slate-600 hover:bg-slate-100"
             }`}
           >
-            <MessageSquareText className="h-3.5 w-3.5" />
+            <MessageSquareText className="h-3.5 w-3.5 shrink-0" />
             <span>Speaker Notes</span>
           </button>
-          <span className="hidden text-slate-300 sm:inline">|</span>
-          <span className="hidden sm:inline">
-            ดับเบิลคลิกข้อความเพื่อแก้ไข • ลากเพื่อย้าย • ปุ่มลูกศรขยับละเอียด • Del ลบวัตถุ
+          <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 lg:hidden">
+            {slideIndex + 1} / {deck.slides.length}
+          </span>
+          <span className="hidden text-slate-300 xl:inline">|</span>
+          <span className="hidden truncate xl:inline">
+            ดับเบิลคลิกข้อความเพื่อแก้ไข • ลากเพื่อย้าย • ลูกศรขยับละเอียด • Del ลบ
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1">
           <button
             onClick={() =>
               setZoomMode(Math.max(0.35, Number((scale - 0.1).toFixed(2))))
@@ -430,7 +577,7 @@ export const SlideCanvas: React.FC = () => {
           >
             <ZoomOut className="h-3.5 w-3.5" />
           </button>
-          <span className="w-12 text-center font-semibold text-slate-700">
+          <span className="w-11 text-center font-semibold tabular-nums text-slate-700">
             {Math.round(scale * 100)}%
           </span>
           <button
@@ -444,7 +591,7 @@ export const SlideCanvas: React.FC = () => {
           </button>
           <button
             onClick={() => setZoomMode("fit")}
-            className={`ml-1 inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium ${
+            className={`ml-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded px-2 py-0.5 font-medium ${
               zoomMode === "fit"
                 ? "bg-slate-900 text-white"
                 : "bg-slate-100 text-slate-700 hover:bg-slate-200"
